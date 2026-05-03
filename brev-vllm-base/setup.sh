@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-BUNDLE_SUBDIR="launchable-configs/brev-vllm-base"
+BUNDLE_SUBDIR="${BUNDLE_SUBDIR:-brev-vllm-base}"
 WORKSPACE_DIR="${WORKSPACE_DIR:-/workspace}"
 MODEL_ID="${MODEL_ID:-Qwen/Qwen2.5-7B-Instruct}"
 CONNECTIVITY_MODEL_ID="${CONNECTIVITY_MODEL_ID:-bert-base-uncased}"
