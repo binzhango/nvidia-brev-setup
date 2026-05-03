@@ -25,6 +25,61 @@ Use these settings when creating a Brev Launchable:
 
 The bootstrap script locates the repo checkout when Brev provides one. If it cannot find the repo locally, it clones this repository and runs `brev-vllm-base/setup.sh`.
 
+## Python CLI
+
+This repo also provides a small Python CLI so future projects can install and run the setup without copying `brev-vllm-base/` into each repo.
+
+Install from GitHub:
+
+```bash
+python3 -m pip install --user git+https://github.com/binzhango/nvidia-brev-setup.git
+```
+
+Make sure user-installed scripts are on `PATH`:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Run the full setup:
+
+```bash
+brev-vllm install
+```
+
+Useful CLI commands:
+
+```bash
+brev-vllm install
+brev-vllm start
+brev-vllm test
+brev-vllm smoke-test
+brev-vllm example-service
+brev-vllm curl
+brev-vllm routes
+```
+
+You can pass common setup options directly:
+
+```bash
+brev-vllm install \
+  --model-id Qwen/Qwen2.5-7B-Instruct \
+  --workspace-dir /workspace \
+  --vllm-port 8000 \
+  --max-model-len 8192
+```
+
+For a Brev Launchable that uses the CLI, the setup script can be as small as:
+
+```bash
+#!/bin/bash
+set -euo pipefail
+
+python3 -m pip install --user git+https://github.com/binzhango/nvidia-brev-setup.git
+export PATH="$HOME/.local/bin:$PATH"
+brev-vllm install
+```
+
 ## Copy This Into A New Repo
 
 If you fork or copy this setup into another repository, update the bootstrap before pasting it into a new Brev Launchable.

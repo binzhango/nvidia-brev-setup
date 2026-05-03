@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brev-vllm-setup"
+version = "0.1.0"
+description = "CLI wrapper for setting up vLLM on NVIDIA Brev instances."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+    { name = "Bin Zhang" }
+]
+dependencies = []
+
+[project.scripts]
+brev-vllm = "brev_vllm_setup.cli:main"
+brev-vllm-setup = "brev_vllm_setup.cli:main"
+
+[tool.setuptools]
+packages = ["brev_vllm_setup"]
+
+[tool.setuptools.data-files]
+"share/brev-vllm-setup/brev-vllm-base" = [
+    "brev-vllm-base/setup.sh",
+    "brev-vllm-base/BREV_CONFIG.md"
+]
+"share/brev-vllm-setup/brev-vllm-base/assets" = [
+    "brev-vllm-base/assets/start_vllm_server.sh",
+    "brev-vllm-base/assets/smoke_test_vllm.py",
+    "brev-vllm-base/assets/test_setup.sh"
+]
+"share/brev-vllm-setup/brev-vllm-base/assets/example-service" = [
+    "brev-vllm-base/assets/example-service/main.py",
+    "brev-vllm-base/assets/example-service/run.sh"
+]
+"share/brev-vllm-setup/brev-vllm-base/scripts" = [
+    "brev-vllm-base/scripts/hf_access.py",
+    "brev-vllm-base/scripts/prefetch_model.py"
+]
