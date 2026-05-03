@@ -25,6 +25,50 @@ SEARCH_ROOTS=(
     "$HOME"
 )
 
+add_user_local_bin_to_path() {
+    local path_line='export PATH="$HOME/.local/bin:$PATH"'
+    local rc_file=""
+
+    mkdir -p "$HOME/.local/bin"
+
+    case ":$PATH:" in
+        *":$HOME/.local/bin:"*) ;;
+        *) export PATH="$HOME/.local/bin:$PATH" ;;
+    esac
+
+    for rc_file in "$HOME/.bashrc" "$HOME/.profile"; do
+        touch "$rc_file"
+        if ! grep -Fq "$path_line" "$rc_file"; then
+            {
+                echo ""
+                echo "# Added by Brev vLLM setup so pip-installed CLIs are available."
+                echo "$path_line"
+            } >> "$rc_file"
+        fi
+    done
+}
+
+ensure_writable_dir() {
+    local dir="$1"
+
+    if mkdir -p "$dir" 2>/dev/null; then
+        return 0
+    fi
+
+    if ! command -v sudo >/dev/null 2>&1; then
+        echo "✗ Cannot create $dir and sudo is unavailable."
+        exit 1
+    fi
+
+    sudo mkdir -p "$dir"
+    sudo chown -R "$(id -u):$(id -g)" "$dir"
+
+    if [ ! -w "$dir" ]; then
+        echo "✗ Directory exists but is not writable: $dir"
+        exit 1
+    fi
+}
+
 echo "============================================="
 echo "  Brev vLLM Base Environment"
 echo "  Setting up your GPU instance..."
@@ -64,13 +108,20 @@ ASSETS_DIR="$BUNDLE_ROOT/assets"
 HELPERS_DIR="$BUNDLE_ROOT/scripts"
 
 install_system_packages() {
-    echo "[1/6] Installing system packages..."
+    echo "[1/7] Installing system packages..."
     sudo apt-get update -qq
     sudo apt-get install -y -qq git curl wget jq htop tmux tree
 }
 
+prepare_runtime_dirs() {
+    echo "[2/7] Preparing runtime directories..."
+    add_user_local_bin_to_path
+    ensure_writable_dir "$WORKSPACE_DIR"
+    ensure_writable_dir "$MODEL_CACHE_DIR"
+}
+
 install_python_packages() {
-    echo "[2/6] Installing Python packages..."
+    echo "[3/7] Installing Python packages..."
     pip install --upgrade pip -q
     pip install --break-system-packages -q \
         vllm \
@@ -88,7 +139,7 @@ install_python_packages() {
 ensure_hf_access() {
     local hf_access_status=0
 
-    echo "[3/6] Checking Hugging Face connectivity and model access..."
+    echo "[4/7] Checking Hugging Face connectivity and model access..."
     export HUGGINGFACE_HUB_TOKEN="${HUGGINGFACE_HUB_TOKEN:-${HF_TOKEN:-}}"
 
     if python3 "$HELPERS_DIR/hf_access.py" preflight \
@@ -136,7 +187,8 @@ ensure_hf_access() {
 }
 
 prefetch_model() {
-    echo "[4/6] Downloading model weights..."
+    echo "[5/7] Downloading model weights..."
+    ensure_writable_dir "$MODEL_CACHE_DIR"
     python3 "$HELPERS_DIR/prefetch_model.py" \
         --model-id "$MODEL_ID" \
         --local-dir "$MODEL_CACHE_DIR" \
@@ -158,8 +210,8 @@ EOF
 }
 
 stage_workspace_assets() {
-    echo "[5/6] Staging workspace assets..."
-    mkdir -p "$WORKSPACE_DIR"
+    echo "[6/7] Staging workspace assets..."
+    ensure_writable_dir "$WORKSPACE_DIR"
 
     write_runtime_env
     install -m 0755 "$ASSETS_DIR/start_vllm_server.sh" "$WORKSPACE_DIR/start_vllm_server.sh"
@@ -174,7 +226,7 @@ stage_workspace_assets() {
 }
 
 print_summary() {
-    echo "[6/6] Setup complete!"
+    echo "[7/7] Setup complete!"
     echo ""
     echo "============================================="
     echo "  Environment ready!"
@@ -194,6 +246,7 @@ print_summary() {
 }
 
 install_system_packages
+prepare_runtime_dirs
 install_python_packages
 ensure_hf_access
 prefetch_model
