@@ -7,7 +7,8 @@
 set -euo pipefail
 
 REPO_URL="${REPO_URL:-https://github.com/binzhango/nvidia-brev-setup.git}"
-REPO_NAME="${REPO_NAME:-nvidia-brev-setup}"
+REPO_NAME_DEFAULT="$(basename "${REPO_URL%.git}")"
+REPO_NAME="${REPO_NAME:-$REPO_NAME_DEFAULT}"
 SETUP_RELATIVE_PATH="${SETUP_RELATIVE_PATH:-brev-vllm-base/setup.sh}"
 
 find_setup_script() {
